@@ -1,0 +1,14 @@
+[
+{
+    "model": "users.payment",
+    "pk": 1,
+    "fields": {
+        "user": 1,
+        "payment_date": "2026-07-17",
+        "paid_course": 3,
+        "paid_lesson": null,
+        "amount": "5000.00",
+        "payment_method": "transfer"
+    }
+}
+]
