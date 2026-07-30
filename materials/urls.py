@@ -7,6 +7,7 @@ from materials.views import (
     LessonRetrieveAPIView,
     LessonUpdateAPIView,
     LessonDestroyAPIView,
+    SubscriptionAPIView,
 )
 
 router = DefaultRouter()
@@ -32,6 +33,11 @@ urlpatterns = [
         "lessons/<int:pk>/delete/",
         LessonDestroyAPIView.as_view(),
         name="lesson-delete",
+    ),
+    path(
+        "subscription/",
+        SubscriptionAPIView.as_view(),
+        name="subscription",
     ),
 ]
 
