@@ -7,6 +7,15 @@ class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = "__all__"
+        read_only_fields = [
+            "user",
+            "stripe_product_id",
+            "stripe_price_id",
+            "stripe_session_id",
+            "payment_url",
+            "status",
+        ]
+
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -40,8 +49,10 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         password = validated_data.pop("password")
+
         user = User.objects.create_user(
             password=password,
             **validated_data,
         )
+
         return user
