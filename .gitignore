@@ -13,3 +13,7 @@ media/
 .env
 .DS_Store
 Thumbs.db
+
+celerybeat-schedule
+celerybeat-schedule-shm
+celerybeat-schedule-wal

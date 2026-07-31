@@ -1,0 +1,1171 @@
+openapi: 3.0.3
+info:
+  title: LMS API
+  version: 1.0.0
+  description: API для системы управления обучением
+paths:
+  /api/courses/:
+    get:
+      operationId: api_courses_list
+      description: Возвращает список курсов, доступных текущему пользователю.
+      summary: Получить список курсов
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCourseList'
+          description: ''
+        '401':
+          description: Пользователь не авторизован.
+    post:
+      operationId: api_courses_create
+      description: Создает новый курс. Владельцем становится текущий пользователь.
+      summary: Создать курс
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Course'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Course'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Course'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '400':
+          description: Переданы некорректные данные.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Модератор не может создавать курс.
+  /api/courses/{id}/:
+    get:
+      operationId: api_courses_retrieve
+      description: Возвращает подробную информацию о выбранном курсе.
+      summary: Получить курс
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав для просмотра курса.
+        '404':
+          description: Курс не найден.
+    put:
+      operationId: api_courses_update
+      description: Полностью обновляет данные существующего курса.
+      summary: Полностью обновить курс
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Course'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Course'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Course'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '400':
+          description: Переданы некорректные данные.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Курс не найден.
+    patch:
+      operationId: api_courses_partial_update
+      description: Частично обновляет данные существующего курса.
+      summary: Частично обновить курс
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCourse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCourse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCourse'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '400':
+          description: Переданы некорректные данные.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Курс не найден.
+    delete:
+      operationId: api_courses_destroy
+      description: Удаляет курс. Удаление доступно владельцу курса.
+      summary: Удалить курс
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Курс успешно удален.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Курс не найден.
+  /api/lessons/:
+    get:
+      operationId: api_lessons_list
+      description: Возвращает список уроков, доступных текущему пользователю.
+      summary: Получить список уроков
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLessonList'
+          description: ''
+        '401':
+          description: Пользователь не авторизован.
+    post:
+      operationId: api_lessons_create
+      description: Создает новый урок. В поле video_url разрешены только ссылки YouTube.
+      summary: Создать урок
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Lesson'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Lesson'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Lesson'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+        '400':
+          description: Некорректные данные или запрещенная ссылка.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Модератор не может создавать урок.
+  /api/lessons/{id}/:
+    get:
+      operationId: api_lessons_retrieve
+      description: Возвращает подробную информацию о выбранном уроке.
+      summary: Получить урок
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Урок не найден.
+  /api/lessons/{id}/delete/:
+    delete:
+      operationId: api_lessons_delete_destroy
+      description: Удаляет выбранный урок. Доступно владельцу урока.
+      summary: Удалить урок
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Урок успешно удален.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Урок не найден.
+  /api/lessons/{id}/update/:
+    put:
+      operationId: api_lessons_update_update
+      description: Изменяет данные выбранного урока.
+      summary: Обновить урок
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Lesson'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Lesson'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Lesson'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+        '400':
+          description: Некорректные данные или запрещенная ссылка.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Урок не найден.
+    patch:
+      operationId: api_lessons_update_partial_update
+      description: Изменяет данные выбранного урока.
+      summary: Обновить урок
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLesson'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLesson'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLesson'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+        '400':
+          description: Некорректные данные или запрещенная ссылка.
+        '401':
+          description: Пользователь не авторизован.
+        '403':
+          description: Недостаточно прав.
+        '404':
+          description: Урок не найден.
+  /api/subscription/:
+    post:
+      operationId: api_subscription_create
+      description: Если подписки на курс нет — она создается. Если подписка уже существует
+        — она удаляется.
+      summary: Добавить или удалить подписку на курс
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                course:
+                  type: integer
+                  description: ID курса.
+              required:
+              - course
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: Подписка добавлена.
+        '200':
+          description: Подписка удалена.
+        '400':
+          description: Не указан ID курса.
+        '401':
+          description: Пользователь не авторизован.
+        '404':
+          description: Курс не найден.
+  /api/token/:
+    post:
+      operationId: api_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/token/refresh/:
+    post:
+      operationId: api_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /users/:
+    get:
+      operationId: users_list
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+          description: ''
+  /users/{id}/:
+    get:
+      operationId: users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /users/{id}/delete/:
+    delete:
+      operationId: users_delete_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /users/{id}/update/:
+    put:
+      operationId: users_update_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_update_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /users/payments/:
+    get:
+      operationId: users_payments_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: paid_course
+        schema:
+          type: integer
+      - in: query
+        name: paid_lesson
+        schema:
+          type: integer
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          title: Способ оплаты
+          enum:
+          - cash
+          - stripe
+          - transfer
+        description: |-
+          * `cash` - Наличные
+          * `transfer` - Перевод на счет
+          * `stripe` - Stripe
+      - in: query
+        name: status
+        schema:
+          type: string
+          title: Статус оплаты
+          enum:
+          - failed
+          - paid
+          - pending
+        description: |-
+          * `pending` - Ожидает оплаты
+          * `paid` - Оплачен
+          * `failed` - Ошибка оплаты
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+          description: ''
+  /users/payments/{id}/status/:
+    get:
+      operationId: users_payments_status_retrieve
+      description: Получает Checkout Session из Stripe по сохраненному session_id
+        и синхронизирует статус платежа в модели Payment.
+      summary: Проверить статус Stripe-платежа
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+        '401':
+          description: Пользователь не авторизован.
+        '404':
+          description: Платеж не найден.
+        '502':
+          description: Ошибка Stripe.
+  /users/payments/create/:
+    post:
+      operationId: users_payments_create_create
+      description: Создает Stripe Product для курса, затем Price и Checkout Session.
+        После этого сохраняет Stripe ID и ссылку на оплату в модели Payment.
+      summary: Создать оплату курса через Stripe
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                course:
+                  type: integer
+                  description: ID курса.
+                amount:
+                  type: number
+                  format: decimal
+                  description: Стоимость курса в рублях.
+              required:
+              - course
+              - amount
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: Платеж успешно создан.
+        '400':
+          description: Некорректные данные.
+        '401':
+          description: Пользователь не авторизован.
+        '404':
+          description: Курс не найден.
+        '502':
+          description: Ошибка Stripe.
+  /users/register/:
+    post:
+      operationId: users_register_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreate'
+          description: ''
+components:
+  schemas:
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        lessons_count:
+          type: integer
+          readOnly: true
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+          readOnly: true
+        is_subscribed:
+          type: boolean
+          readOnly: true
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        preview:
+          type: string
+          format: uri
+          nullable: true
+          title: Превью
+        description:
+          type: string
+          title: Описание
+        owner:
+          type: integer
+          nullable: true
+          title: Владелец
+      required:
+      - id
+      - is_subscribed
+      - lessons
+      - lessons_count
+      - title
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        video_url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        description:
+          type: string
+          title: Описание
+        preview:
+          type: string
+          format: uri
+          nullable: true
+          title: Превью
+        course:
+          type: integer
+          title: Курс
+        owner:
+          type: integer
+          nullable: true
+          title: Владелец
+      required:
+      - course
+      - id
+      - title
+    PaginatedCourseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+    PaginatedLessonList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+    PatchedCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        lessons_count:
+          type: integer
+          readOnly: true
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+          readOnly: true
+        is_subscribed:
+          type: boolean
+          readOnly: true
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        preview:
+          type: string
+          format: uri
+          nullable: true
+          title: Превью
+        description:
+          type: string
+          title: Описание
+        owner:
+          type: integer
+          nullable: true
+          title: Владелец
+    PatchedLesson:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        video_url:
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        description:
+          type: string
+          title: Описание
+        preview:
+          type: string
+          format: uri
+          nullable: true
+          title: Превью
+        course:
+          type: integer
+          title: Курс
+        owner:
+          type: integer
+          nullable: true
+          title: Владелец
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          title: Телефон
+          maxLength: 35
+        city:
+          type: string
+          nullable: true
+          title: Город
+          maxLength: 100
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          title: Аватар
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        payment_date:
+          type: string
+          format: date
+          readOnly: true
+          title: Дата оплаты
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Сумма оплаты
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          title: Способ оплаты
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+          title: Статус оплаты
+        stripe_product_id:
+          type: string
+          readOnly: true
+          nullable: true
+        stripe_price_id:
+          type: string
+          readOnly: true
+          nullable: true
+        stripe_session_id:
+          type: string
+          readOnly: true
+          nullable: true
+        payment_url:
+          type: string
+          format: uri
+          readOnly: true
+          nullable: true
+          title: Ссылка на оплату
+        user:
+          type: integer
+          readOnly: true
+          title: Пользователь
+        paid_course:
+          type: integer
+          nullable: true
+          title: Оплаченный курс
+        paid_lesson:
+          type: integer
+          nullable: true
+          title: Оплаченный урок
+      required:
+      - amount
+      - id
+      - payment_date
+      - payment_url
+      - status
+      - stripe_price_id
+      - stripe_product_id
+      - stripe_session_id
+      - user
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - transfer
+      - stripe
+      type: string
+      description: |-
+        * `cash` - Наличные
+        * `transfer` - Перевод на счет
+        * `stripe` - Stripe
+    StatusEnum:
+      enum:
+      - pending
+      - paid
+      - failed
+      type: string
+      description: |-
+        * `pending` - Ожидает оплаты
+        * `paid` - Оплачен
+        * `failed` - Ошибка оплаты
+    TokenObtainPair:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - email
+      - password
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          title: Телефон
+          maxLength: 35
+        city:
+          type: string
+          nullable: true
+          title: Город
+          maxLength: 100
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          title: Аватар
+      required:
+      - email
+      - id
+    UserCreate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          title: Телефон
+          maxLength: 35
+        city:
+          type: string
+          nullable: true
+          title: Город
+          maxLength: 100
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          title: Аватар
+      required:
+      - email
+      - id
+      - password
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
