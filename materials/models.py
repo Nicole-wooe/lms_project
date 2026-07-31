@@ -28,6 +28,12 @@ class Course(models.Model):
         verbose_name="Владелец",
     )
 
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        null=True,
+        verbose_name="Дата последнего обновления",
+    )
+
     def __str__(self):
         return self.title
 

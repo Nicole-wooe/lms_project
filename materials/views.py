@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiResponse,
@@ -13,6 +17,7 @@ from materials.models import Course, Lesson, Subscription
 from materials.paginators import MaterialsPagination
 from materials.permissions import IsModerator, IsNotModerator, IsOwner
 from materials.serializers import CourseSerializer, LessonSerializer
+from materials.tasks import send_course_update_email
 
 
 def is_moderator(user):
@@ -171,6 +176,13 @@ class CourseViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+    def perform_update(self, serializer):
+        course = serializer.save()
+
+        transaction.on_commit(
+            lambda: send_course_update_email.delay(course.pk)
+        )
+
 
 @extend_schema_view(
     get=extend_schema(
@@ -303,6 +315,30 @@ class LessonUpdateAPIView(generics.UpdateAPIView):
             return Lesson.objects.all()
 
         return Lesson.objects.filter(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        lesson = serializer.instance
+        course = lesson.course
+
+        previous_course_update = course.updated_at
+
+        serializer.save()
+
+        now = timezone.now()
+
+        if (
+            previous_course_update is None
+            or now - previous_course_update >= timedelta(hours=4)
+        ):
+            Course.objects.filter(
+                pk=course.pk
+            ).update(
+                updated_at=now
+            )
+
+            transaction.on_commit(
+                lambda: send_course_update_email.delay(course.pk)
+            )
 
 
 @extend_schema(
