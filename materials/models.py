@@ -19,6 +19,15 @@ class Course(models.Model):
         verbose_name="Описание",
     )
 
+    owner = models.ForeignKey(
+        "users.User",
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="courses",
+        verbose_name="Владелец",
+    )
+
     def __str__(self):
         return self.title
 
@@ -51,6 +60,15 @@ class Lesson(models.Model):
     video_url = models.URLField(
         blank=True,
         verbose_name="Ссылка на видео",
+    )
+
+    owner = models.ForeignKey(
+        "users.User",
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="lessons",
+        verbose_name="Владелец",
     )
 
     def __str__(self):
